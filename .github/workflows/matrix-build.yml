@@ -1,0 +1,45 @@
+name: Multi-Platform Matrix Build (196cd6e)
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    # You can also mix OS + language if you want to show more variants
+    strategy:
+      matrix:
+        node-version: [14, 16, 18]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ✅ Identifier step required for validation
+      - name: matrix-196cd6e
+        run: echo "Building for Node.js version ${{ matrix.node-version }}"
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install dependencies
+        run: |
+          echo "Installing dependencies for Node ${{ matrix.node-version }}"
+          npm init -y
+
+      # ✅ Generate a build artifact (text file with actual content)
+      - name: Generate build artifact
+        run: |
+          echo "Build output for Node.js version ${{ matrix.node-version }}" > build_output.txt
+          echo "Timestamp: $(date)" >> build_output.txt
+          echo "Commit: ${{ github.sha }}" >> build_output.txt
+
+      # ✅ Upload artifact using actions/upload-artifact@v4
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-196cd6e-v${{ matrix.node-version }}
+          path: build_output.txt
